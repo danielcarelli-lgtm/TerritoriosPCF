@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <manifest>
-  <control namespace="sec" constructor="Territorios" version="0.0.10" display-name-key="Territorios" description-key="Mapa de Territorios de Field Service por Códigos Postales con Azure Maps" control-type="standard">
+  <control namespace="sec" constructor="Territorios" version="0.0.11" display-name-key="Territorios" description-key="Mapa de Territorios de Field Service por Códigos Postales con Azure Maps" control-type="standard">
     <external-service-usage enabled="true">
       <domain>atlas.microsoft.com</domain>
       <domain>eu.atlas.microsoft.com</domain>
+      <domain>*.azure.us</domain>
+      <domain>*.azure.com</domain>
       <domain>*.dynamics.com</domain>
     </external-service-usage>
 
@@ -12,6 +14,9 @@
 
     <!-- Clave de suscripción de Azure Maps -->
     <property name="azureMapsKey" display-name-key="Azure Maps Subscription Key" description-key="Clave principal o secundaria de tu cuenta de Azure Maps" of-type="SingleLine.Text" usage="input" required="true" />
+
+    <!-- URL base del servicio Azure Maps -->
+    <property name="azureMapsUrl" display-name-key="Azure Maps URL" description-key="URL base del servicio Azure Maps, por ejemplo https://eu.atlas.microsoft.com" of-type="SingleLine.Text" usage="input" required="true" />
 
     <!-- URL del archivo TopoJSON (ej. /WebResources/sec_codigos_postales_es.js) -->
     <property name="topoJsonUrl" display-name-key="URL del archivo TopoJSON" description-key="Ruta relativa del recurso web (ej. /WebResources/sec_codigos_postales_es.js) o URL externa con el TopoJSON de Mapshaper" of-type="SingleLine.Text" usage="input" required="false" />

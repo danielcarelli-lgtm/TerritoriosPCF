@@ -89,7 +89,7 @@ const TERRITORY_PALETTE: string[] = [
 ];
 
 export class Territorios implements ComponentFramework.StandardControl<IInputs, IOutputs> {
-    private static readonly CONTROL_VERSION = "v0.0.10";
+    private static readonly CONTROL_VERSION = "v0.0.11";
 
     private _context: ComponentFramework.Context<IInputs>;
     private _container: HTMLDivElement;
@@ -123,6 +123,7 @@ export class Territorios implements ComponentFramework.StandardControl<IInputs, 
 
     // Estado de configuración y datos en memoria
     private _currentKey = "";
+    private _currentAzureMapsUrl = "";
     private _currentTopoUrl = "";
     private _targetEnvUrl = "";
     private _targetAccessToken = "";
@@ -461,6 +462,9 @@ export class Territorios implements ComponentFramework.StandardControl<IInputs, 
      */
     private initializeOrUpdate(context: ComponentFramework.Context<IInputs>): void {
         const apiKey = this.cleanParam(context.parameters.azureMapsKey?.raw);
+        const azureMapsUrl = this.normalizeAzureMapsUrl(
+            this.cleanParam(context.parameters.azureMapsUrl?.raw)
+        );
         const topoUrl = this.cleanParam(context.parameters.topoJsonUrl?.raw);
 
         if (!this._manualOverrideEnv) {
@@ -478,10 +482,15 @@ export class Territorios implements ComponentFramework.StandardControl<IInputs, 
             this.setStatus("⚠️ Introduce tu 'azureMapsKey' en las propiedades del PCF");
             return;
         }
+        if (!azureMapsUrl) {
+            this.setStatus("⚠️ Introduce tu 'azureMapsUrl' en las propiedades del PCF");
+            return;
+        }
 
         // Inicializar el mapa si aún no existe o cambió la clave
-        if (!this._map || this._currentKey !== apiKey) {
+        if (!this._map || this._currentKey !== apiKey || this._currentAzureMapsUrl !== azureMapsUrl) {
             this._currentKey = apiKey;
+            this._currentAzureMapsUrl = azureMapsUrl;
             this.initAzureMap(apiKey);
         }
 
@@ -528,7 +537,7 @@ export class Territorios implements ComponentFramework.StandardControl<IInputs, 
 
     private getAzureTileUrl(tilesetId: string): string {
         return (
-            "https://eu.atlas.microsoft.com/map/tile?api-version=2.1" +
+            this._currentAzureMapsUrl + "/map/tile?api-version=2.1" +
             "&tilesetId=" + encodeURIComponent(tilesetId) +
             "&zoom={z}&x={x}&y={y}&tileSize=256" +
             "&language=es-ES&view=Auto" +
@@ -2005,6 +2014,15 @@ export class Territorios implements ComponentFramework.StandardControl<IInputs, 
     private cleanParam(val: string | null | undefined): string {
         const trimmed = (val || "").trim();
         return trimmed === "val" ? "" : trimmed;
+    }
+
+    private normalizeAzureMapsUrl(url: string): string {
+        const trimmed = url.trim();
+        if (!trimmed) return "https://eu.atlas.microsoft.com";
+
+        let normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+        normalized = normalized.replace(/\/+$/, "").replace(/\/map\/tile$/i, "");
+        return normalized;
     }
 
     private normalizeEnvUrl(url: string): string {
