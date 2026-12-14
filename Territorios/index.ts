@@ -89,7 +89,7 @@ const TERRITORY_PALETTE: string[] = [
 ];
 
 export class Territorios implements ComponentFramework.StandardControl<IInputs, IOutputs> {
-    private static readonly CONTROL_VERSION = "v0.0.12";
+    private static readonly CONTROL_VERSION = "v0.0.14";
 
     private _context: ComponentFramework.Context<IInputs>;
     private _container: HTMLDivElement;
